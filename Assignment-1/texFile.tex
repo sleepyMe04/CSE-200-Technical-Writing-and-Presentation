@@ -1,0 +1,229 @@
+
+\documentclass[preprint,11pt]{elsarticle}
+\usepackage[margin=2.5cm]{geometry}
+
+
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{url}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{graphicx}
+\usepackage{amsfonts}
+\usepackage{amsthm}
+
+
+
+\newtheorem{proposition}{Proposition}
+\usepackage{caption} % To customize captions
+
+% Customizing END keywords to print only "end"
+\algrenewtext{EndWhile}{\textbf{end}} 
+\algrenewtext{EndIf}{\textbf{end}}
+\algrenewtext{EndFor}{\textbf{end}}
+
+\captionsetup[algorithm]{labelfont=bf}
+
+\usepackage[style=numeric]{biblatex}
+
+\addbibresource{ref.bib}
+ 
+%\addbibresource{ref.bib}
+\usepackage{hyperref} 
+\title{Simple, deterministic, fast (but weak) approximations to edit
+distance and Dyck edit distance}
+
+
+\author{Michal Koucký$^*$ \hspace{1em} Michael Saks $^\dagger$}
+
+
+
+
+
+
+\begin{document}
+\maketitle
+
+
+
+\begin{center}
+\section*{Abstract}
+\end{center}
+\section*{}
+We consider the problem of obtaining approximation algorithms for standard edit distance and Dyck
+edit distance that are simple, deterministic and fast, but whose approximation factor may be high. For the
+standard edit distance of two strings, we introduce a class of simple and fast algorithms called \textit {basic single
+pass algorithms}. Saha (2014) gave a randomized algorithm in this class that achieves an O(d) approximation
+on inputs x, y whose edit distance is O(d). In this paper, we (1) present a deterministic algorithm in this class
+that achieves similar performance and (2) prove that no algorithm (even randomized) in this class can give
+a better approximation factor. For the Dyck edit distance problem, Saha gave a randomized reduction from
+Dyck edit distance to standard two string edit distance at a cost of a O(log d) factor where d is the Dyck edit
+distance. We give a deterministic reduction whose description and proof are very simple
+
+
+
+
+%% main text
+
+\begin{center}
+   \section*{Introduction} 
+\end{center}
+\section*{}
+The research work presents significant advancements in the approximation of edit distance and Dyck edit distance through the development of efficient algorithms. The authors introduce a simple deterministic single pass algorithm that achieves an O(d)-approximation for edit distance, where d is the actual edit distance, utilizing a basic selection rule based on the number of deletions made. They compare this with Saha's randomized algorithm, proving that no randomized basic selection rule can achieve a better approximation than $\omega$(d), thus establishing the optimality of their deterministic approach. Additionally, the paper details a deterministic reduction from Dyck edit distance to standard edit distance, simplifying previous randomized methods and operating with a logarithmic factor, O(log d). The authors also explore the limitations of basic selection rules, demonstrating that while randomized approaches can yield quadratic approximations, no basic selection rule can exceed this quality. Overall, the research emphasizes the practical applicability of their simpler deterministic algorithms, making them more suitable for real-world applications compared to existing complex methods.
+
+\newpage
+
+\section*{Related work}
+
+\paragraph{}
+Edit distance can be computed exactly in time $O(n^2)$ using dynamic programming \cite{wagner1974string}.In close to 50 years
+this was improved only slightly: Masek and Paterson \cite{masek1980faster} gave $O(n^2/log~n)$ time algorithm and the current asymptotically fastest algorithm by Grabowski \cite{grabowski2016new} runs in time $O(n^{2}log~log~n/log^{2}n)$.
+Landau et el.\cite{landau1998incremental} gave an algorithm that on strings of edit distance $ d $ runs in time $ O(n + d^2)$ for large $ d $  this is again quadratic. There
+is an indication that the running time cannot be improved substantially: Backurs and Indyk \cite{Backurs2015} showed that an algorithm for edit distance running in time $O(n^{2 - \delta})$ for some $\delta > 0$ would contradict the Strong Exponential Time Hypothesis (SETH) Abboud et al. \cite{Abboud2016} showed that even shaving an arbitrarily large polylog factor from
+$n^2$ would have the plausible, but apparently hard-to-prove, consequence that NEXP does not have non-uniform
+NC1 circuits. Further obstacles for progress are shown in \cite{Abboud2015,Bringmann2015}.\\\\
+Furthermore, for any  $ k > 1$, Saha \cite{saha2017fast} gives $O(n^2k) $
+-time  approximation  algorithm  for  Dyck 
+ edit  distance
+with additive approximation $O(n/k)$. Similarly to the algorithm of Landau et el., there are algorithms for Dyck
+edit distance d running in time $O(n + d^{4.78})$ \cite{Fried2022,Das2022,Backurs2016}.
+In combination with the state of the art ordinary edit distance algorithms, Saha's \cite{Saha2014} reduction of Dyck
+edit distance to ordinary edit distance gives randomized O(log n)-approximation algorithm for Dyck edit distance
+running in time $O(n^{1+\epsilon})$
+.\\\
+
+Given the complexity involved in any of these algorithms save Saha's reduction, it would be a stretch
+to call any of them practical. Our simple deterministic reduction for Dyck edit distance combined with our
+simple deterministic algorithm for ordinary edit distance could be considered practical; the only drawback is its
+approximation factor $O(dlog~d)$. For some applications this could be acceptable.
+\section*{Basic defnitions}
+
+  Let $\Sigma$ be a fixed alphabet. For $x \in \Sigma^*$ (the set of finite strings over $\Sigma$), the length of $x$ is denoted $|x|$, and the index set of $x$, denoted $\mathrm{IND}_x$, is $\{1, \ldots, |x|\}$. For $i \in \mathrm{IND}_x$, $x[i]$ denotes the symbol in position $i$. We frequently will be considering two strings $x$ and $y$ at the same time and we want to treat $i$ as an $x$-index as distinct from $i$ as a $y$-index. When there is ambiguity we will write $i_x$ or $i_y$ to indicate which string is being indexed. Similarly, for a subset $A$ of integers we write $A_x$ to mean that $A$ is viewed as a subset of $\mathrm{IND}_x$.
+
+
+We put the usual product order on $\mathrm{IND}_x \times \mathrm{IND}_y$: $(i, j) \leq (i', j')$ if $i \leq i'$ and $j \leq j'$, and $(i, j) < (i', j')$ if $(i, j) \leq (i', j')$ and $(i, j) \neq (i', j')$. We also write $(i, j) \ll (i', j')$ if $i < i'$ and $j < j'$. We refer to elements of $\mathrm{IND}_x \times \mathrm{IND}_y$ as index pairs or simply pairs.
+
+There are different variations on the notion of edit distance of two strings. In the most common version, the edit distance of $x, y$ is the minimum number of insertions, deletions, or substitutions needed to transform one of the strings to the other. (This quantity is symmetric.) For our purposes we deal with a variant where only deletions are allowed, and symbols may be deleted from either string, with the goal of making the two strings the same. Throughout this paper $\mathrm{edit}(x, y)$ refers to this variant. It is well known, and easy to show that this variant is bounded between the usual edit distance and twice the usual edit distance. Since we are interested in weak
+approximations (whose approximation factor is a large constant or super-constant) the factor 2 is not important
+and all our results apply to the more common variant up to this factor of 2.
+
+
+
+
+
+\newpage
+
+\section*{Single pass algorithms for ordered matchings}
+
+We introduce a class of simple algorithms, called single pass algorithms, for finding an ordered matching of two
+input strings $x, y$. For such algorithms, we imagine the two strings being presented to us from left to right one
+symbol at a time, and we build an ordered matching one pair at a time. The state of the algorithm is given by
+a pair $\textbf{current} = (\textbf{current}_x, \textbf{current}_y)$ of an $x$-index and a $y$-index. Initially $\textbf{current} = (1, 1)$. The algorithm
+proceeds through a sequence of steps. In each step it processes the pair $\textbf{current}$. If $x[\textbf{current}_x] = y[\textbf{current}_y]$
+then $\textbf{current}$ is added to the matching and both $\textbf{current}_x$ and $\textbf{current}_y$ are increased by one. (This is called a
+match step.) Otherwise the step is a mismatch step, and the algorithm must make a choice $s$ which is either $x$ or
+$y$. A mismatch step is said to be an $x$-step or a $y$-step depending on the string selected. Choosing string $s$ means
+that the algorithm decides to leave $\textbf{current}_s$, of string $s$ unmatched and increases the index $\textbf{current}_{s}$ by 1.
+
+The algorithm keeps track of the total number of mismatch steps (and possibly other information). Prior
+to each step, the algorithm has committed to an ordered matching $M$ from the set $\{1,..., \text{current}_x - 1\} \times
+\{1,..., \text{current}_y - 1\}$ and also committed to leaving any $x$-index in $\{1,..., \text{current}_x - 1\} \setminus M_x$ unmatched and
+any $y$-index in $\{1,..., \text{current}_y - 1\} \setminus M_y$ unmatched. Notice that the number of indices declared unmatched is
+equal to the number of mismatches prior to the current step.
+The algorithm terminates when $\textbf{current}_x$ reaches $1 + |x|$ or $\textbf{current}_y$ reaches $1 + |y|$. Upon termination, we
+say the indices in $\{\textbf{current}_x, ..., |x|\} \setminus M_x$ and $\{\textbf{current}_y, ..., |y|\} \setminus M_y$ are unprocessed. (One of these sets is empty.)
+All unprocessed indices are unmatched and there are $(|x| + 1 - \textbf{current}_x) + (|y| + 1 - \textbf{current}_y)$ of them. The
+output of the algorithm is the number of mismatch steps plus the number of unprocessed indices.
+
+To fully specify the algorithm requires a selection rule which determines the choice of $x$ or $y$ for each mismatch
+step. In general, the selection rule may depend on the entire prior history of the algorithm. We are especially
+interested in selection rules called basic selection rules whose choice depends only on the number of mismatches
+seen so far. A basic selection rule is thus specified by a string $\sigma$ with entries from $\{x, y\}$, where the choice for
+the $u$-th mismatch is given by $\sigma[u]$. Here, $x$ and $y$ are symbols that refer to the strings $x$ and $y$, respectively.
+The deterministic single pass algorithm with the selection rule $\sigma$ is denoted $A_{\sigma}$. Algorithm 1 provides pseudo-code
+for a deterministic single pass algorithm with the selection rule $y$. Except for the specific choice of the selection
+rule, the algorithm is the same for any single pass algorithm. The selection rule $y$ is the one that will be used to
+establish Theorem 5.1.
+
+To carry out the above procedure $\sigma$ has to be long enough, depending on $x$ and $y$. It suffices that $\sigma$ contains
+at least $|x|$ occurrences of $x$ and at least $|y|$ occurrences of $y$.
+
+A randomized single pass algorithm is given by a randomized selection rule, which is a probability distribution
+over selection rules.
+We denote the output of the algorithm with selection rule $\sigma$ on inputs $x, y$ by $\textbf{edit}_{\sigma}(x, y)$. From the definition
+of the algorithm, the output $u$ counts the number of indices of $x$ and $y$ that are left unmatched by $M$, and so
+$\textbf{edit}_{\sigma}(x, y)$ is an upper bound on $\textbf{edit}(x, y)$. It is not hard to show that for every pair $x, y$ there is a basic selection
+rule $\sigma$, depending on $x, y$, such that $\textbf{edit}_{\sigma}(x, y) = \textbf{edit}(x, y)$.
+
+We are interested in determining how well a fixed basic selection rule (possibly randomized) can perform
+on all inputs $x, y$. Saha showed that the randomized selection rule $\tilde{\sigma}$ in which each successive mismatch
+step is selected independently to be $x$ or $y$ with probability $1/2$ has the property that with high probability
+$\textbf{edit}_{\tilde{\sigma}}(x, y) = O(\textbf{edit}(x, y)^2)$. In the next section we will give a deterministic selection rule $\gamma$ that achieves
+this same bound. On the other hand in Section 6 we show this is best possible: for any (possibly randomized)
+selection rule $\sigma$ and any $d$ there exists an input $x, y$ with $\textbf{edit}(x, y) \leq d$ such that with probability close to 1,
+$\textbf{edit}_{\sigma}(x, y) = \Omega(d^2)$.
+
+\newpage
+\section*{}
+
+\begin{algorithm}
+
+\caption{edit$_{\gamma}(x, y)$}
+\textbf{Input:} Strings $x, y$. \\
+\textbf{Output:} edit$_{\gamma}(x, y)$.
+\\\hrulefill\\
+\textbf{Set} $\gamma = xyyyyxxxxxxxxyyyyyy \cdots x^{4i-3} y^{4i-1} \cdots$ ; \\
+\textbf{Initialization:} $current_x = 1$, $current_y = 1$, $u = 0$ ; \\
+\begin{algorithmic}
+\While{$current_x < 1 + |x|$ \textbf{and} $current_y < 1 + |y|$}
+    \If{$x[current_x] = y[current_y]$}
+        \State $current_x = current_x + 1$ \textbf{and} $current_y = current_y + 1$ ;\\
+    \hspace{1.7em}\textbf{end}   
+    \Else
+        \State $u = u + 1$ ;
+         \State \textbf{if} $\gamma[u] = x$ \textbf{then} $current_x = current_x + 1$ 
+        \State \textbf{else} $current_y = current_y + 1$;
+    \EndIf
+\EndWhile
+\end{algorithmic}
+%\hrulefill \\
+\textbf{Output:} $u + |x| - current_x + |y| - current_y + 2$.
+\end{algorithm}
+
+
+
+
+\section*{}
+Let $\sigma$ be a deterministic selection rule, and $x$ and $y$ be input strings. We introduce various quantities that track the progress of the algorithm $A_\sigma$ applied to $x$ and $y$. These definitions will be used for both our upper and lower bounds.
+
+\begin{itemize}
+\item $c(h) = (c_x(h), c_y(h))$ denotes the value of $\text{current}$ at the beginning of step $h$ of the algorithm.
+\item The offset at step $h$ is the quantity $\delta(h) = c_x(h) - c_y(h)$. We set $\delta(0) = 0$.
+\item Let $u(h)$ be the number of mismatch steps through the end of step $h$.
+\item Let $u_x(h)$ (resp. $u_y(h)$) be the number of $x$-steps (resp. $y$-steps) through the end of step $h$. Set $u_x(0) = u_y(0) = 0$. Obviously $u(h) = u_x(h) + u_y(h)$.
+\item Let $\Delta_\sigma(u)$ be the number of $x$ entries minus the number of $y$ entries in positions $\{1, \ldots, u\}$ of $\sigma$. Set $\Delta_\sigma(0)$ to $0$.
+\end{itemize}
+
+Proposition 1. \textit{For any step $h$, we have} $\delta(h) = c_x(h) - c_y(h) = u_x(h-1) - u_y(h-1) = \Delta_\sigma(u(h-1))$.
+
+\begin{proof}
+Letting $M(h)$ denote the matching selected during the first $h$ steps, we have $c_x(h) = |M(h-1)| + u_x(h-1) + 1$ and $c_y(h) = |M(h-1)| + u_y(h-1) + 1$. Therefore, the first equality follows. 
+
+For the second equality, we note that $u_x(h-1)$ (resp. $u_y(h-1)$) is equal to the number of $x$'s (resp. $y$'s) up to position $u(h-1)$ in $\sigma$. 
+\end{proof}
+
+
+
+
+\newpage
+
+
+% %% Text of bibliographic item
+
+\printbibliography % You can use other styles such as IEEE, ACM, or SIAM
+
+\end{document}
+\endinput
+%%
+%% End of file `elsarticle-template-num.tex'.
