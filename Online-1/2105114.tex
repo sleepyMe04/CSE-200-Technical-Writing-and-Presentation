@@ -1,0 +1,93 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\usepackage{biblatex}
+\usepackage{ulem}
+\addbibresource{reference.bib}
+\usepackage{graphicx}
+\usepackage{color} 
+
+\title{An Introduction to Stirling's Number of the Second Kind}
+\author{ChatGPT \& S. H.}
+\date{September 21, 2024}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+
+In combinatorics, \textit{Stirling's number of the second kind} $S(n, k)$ is the number of ways to \underline{partition a set of $n$ elements into $k$ non-empty subsets} \cite{graham1994concrete}. These numbers arise in various areas of mathematics and have applications in \textbf{set theory}, \textbf{number theory}, and even \textbf{computer science}\footnote{Important areas of study in both pure and applied mathematics.}.
+
+Stirling's numbers of the second kind can be defined recursively and have many interesting properties, which we will explore in this document.
+
+\section{Properties of Stirling Numbers}
+
+\subsection{Definition}
+
+The \textit{Stirling number of the second kind}, denoted by $S(n,k)$, is defined as the number of ways to divide a set of $n$ elements into $k$ non-empty subsets. 
+
+It can be written recursively as:
+$
+S(n,k) = k \cdot S(n-1, k) + S(n-1, k-1),
+$
+for $n > 0$, with the boundary conditions $S(0, 0) = 1$, $S(n,0) = 0$ for $n > 0$, and $S(n,k) = 0$ for $k > n$.
+
+\subsection{Combinatorial Interpretation}
+
+Stirling numbers of the second kind have a natural combinatorial interpretation. They count the ways to partition a set of $n$ elements into $k$ non-empty subsets. For example, consider the set $\{1,2,3\}$. The number of ways to partition this set into two subsets is given by $S(3,2) = 3$. These partitions are:
+\begin{center}
+\rule{0.5\textwidth}{0.4pt}
+\end{center}
+
+\noindent \href{https://en.wikipedia.org/wiki/Stirling_numbers_of_the_second_kind}{https://en.wikipedia.org/wiki/Stirling\_numbers\_of\_the\_second\_kind}
+\newpage
+\begin{itemize}
+    \item $\{ \{1\}, \{2,3\} \}$
+    \item $\{ \{2\}, \{1,3\} \}$
+    \item $\{ \{3\}, \{1,2\} \}$
+\end{itemize}
+\subsection{Closed form}
+
+Stirling numbers of the second kind can be described by the following equation:
+
+
+
+\begin{equation}
+\mathcal{S}(n,k) = \frac{1}{k!}\sum_{i=0}^{k} (-1)^{k-i}\binom{k}{i}  i^n = \sum_{i=0}^{k} \frac{(-1)^{k-i}i^n}{(k-i)! i!}
+\end{equation}
+
+\subsection{First Few Examples}
+
+Table 1 shows the values of the Stirling numbers of the second kind, $S(n,k)$, for small values of $n$ and $k$:
+
+\[
+\begin{array}{|c|c |c| c| c| c|}
+\hline
+n \setminus k & 1 & 2 & 3 & 4 & 5 \\
+\hline
+1 & 1 &   &   &   &   \\
+2 & 1 & 1 &   &   &   \\
+3 & 1 & 3 & 1 &   &   \\
+4 & 1 & 7 & 6 & 1 &   \\
+5 & 1 & 15 & 25 & 10 & 1 \\
+\hline
+\end{array}
+\]
+
+\begin{center}
+Table 1: Stirling Numbers of the Second Kind for $n \leq 5$.
+\end{center}
+
+
+
+\section{Conclusion}
+
+{\color{red}\sout{Don't forget to practice more problems involving Stirling numbers to fully understand their applications!}}
+\bibliographystyle{ieeetr} % Use the IEEE citation style
+% \bibliography{ref}   % Add your .bib file here
+\printbibliography
+
+
+\end{document}
